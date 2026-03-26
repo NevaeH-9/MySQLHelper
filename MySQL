@@ -1,0 +1,63 @@
+import pymysql
+from pymysql import Error
+
+class MySQLHelper:
+    ## 初始化MySQLHelper类
+    def __init__(self, host, user, password, database, charset):
+        self.config = {
+            'host': host,
+            'user': user,
+            'password': password,
+            'database': database,
+            'charset': charset
+        }
+        self.conn = None
+        self.cursor = None
+    
+    ##连接数据库，创建游标
+    def open(self):
+        try:
+            self.conn = pymysql.connect(**self.config)
+            self.cursor = self.conn.cursor()
+            print("MySQL已成功连接，且游标创建成功.")
+        except Error as e:
+            print(f"连接MySQL发生错误，错误原因: {e}")
+    
+    ##关闭游标和与数据库的连接
+    def close(self):
+        if self.cursor:
+            self.cursor.close()
+            print("游标已关闭.")
+        if self.conn:
+            self.conn.close()
+            print("MySQL连接已断开.")
+    
+    ##执行SQL查询语句，返回结果
+    ###进行单条数据查询
+    def query_one(self, sql, params=None):
+        try:
+            self.cursor.execute(sql, params)
+            print("单条数据查询成功.")
+            return self.cursor.fetchone()
+        except Error as e:
+            print(f"执行查询发生错误，错误原因: {e}")
+
+    ###进行多条数据查询
+    def query_all(self, sql, params=None):
+        try:
+            self.cursor.execute(sql, params)
+            print("多条数据查询成功.")
+            return self.cursor.fetchall()
+        except Error as e:
+            print(f"执行查询发生错误，错误原因: {e}")
+
+    ##执行SQL更新语句，返回受影响的行数
+    def execute(self, sql, params=None):
+        try:
+            self.cursor.execute(sql, params)
+            self.conn.commit()
+            print("SQL更新执行成功.")
+            return self.cursor.rowcount
+        except Error as e:
+            self.conn.rollback()
+            print(f"执行更新发生错误，错误原因: {e}")
